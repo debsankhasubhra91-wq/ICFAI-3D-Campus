@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ICFAI University Tripura - 3D Campus Map</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Three.js and GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- Embedded GLB model as base64 data URI (no server needed) -->
+    <script src="glb_data.js"></script>
+</head>
+<body>
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay -->
+    <div class="ui-layer">
+        
+        <!-- Header & Search Bar -->
+        <header class="glass-panel top-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <div class="titles">
+                    <h1>ICFAI University Tripura</h1>
+                    <p>3D Interactive Campus Map</p>
+                </div>
+                <button id="toggle-search-btn" class="icon-btn mobile-only" style="display: none;"><i class="fa-solid fa-chevron-up"></i></button>
+            </div>
+            
+            <div class="search-container">
+                <div class="route-inputs-box">
+                    <div class="search-box">
+                        <i class="fa-solid fa-location-dot current"></i>
+                        <input type="text" id="route-from" placeholder="From: Current Location or Room" autocomplete="off">
+                    </div>
+                    <div class="route-divider"></div>
+                    <div class="search-box">
+                        <i class="fa-solid fa-location-crosshairs destination"></i>
+                        <input type="text" id="route-to" placeholder="To: Destination Room" autocomplete="off">
+                    </div>
+                    <button id="swap-route-btn" class="icon-btn swap-btn" title="Swap"><i class="fa-solid fa-arrow-up-arrow-down"></i></button>
+                    <button id="clear-search-btn" class="icon-btn clear-btn hidden" title="Clear Search"><i class="fa-solid fa-xmark"></i></button>
+                    <button id="search-route-btn" class="primary-btn small-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+                <ul id="search-suggestions" class="suggestions-dropdown hidden"></ul>
+            </div>
+        </header>
+
+        <!-- Navigation Sidebar -->
+        <aside class="glass-panel sidebar right-panel hidden" id="nav-panel">
+            <div class="swipe-handle mobile-only" style="display: none;"></div>
+            <div class="panel-header">
+                <h2>Navigation</h2>
+                <button id="close-nav" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="nav-content">
+                <div class="route-header">
+                    <div class="route-node">
+                        <i class="fa-solid fa-location-dot current"></i>
+                        <span>Campus Entrance</span>
+                    </div>
+                    <div class="route-line"></div>
+                    <div class="route-node">
+                        <i class="fa-solid fa-location-crosshairs destination"></i>
+                        <span id="dest-room-name">Room 101</span>
+                    </div>
+                </div>
+                
+                <div class="nav-details">
+                    <p><strong>Floor:</strong> <span id="dest-floor">Ground Floor</span></p>
+                    <p><strong>Distance:</strong> <span id="dest-distance">~45m</span></p>
+                    <p><strong>Estimated Time:</strong> 1 min walk</p>
+                </div>
+
+                <div class="nav-actions">
+                    <button class="primary-btn" id="start-nav-btn"><i class="fa-solid fa-person-walking"></i> Start Route Animation</button>
+                    <button class="secondary-btn" id="reset-cam-btn"><i class="fa-solid fa-camera"></i> Reset View</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Floor Switcher -->
+        <div class="glass-panel floor-switcher">
+            <button class="floor-btn" data-floor="2">F2</button>
+            <button class="floor-btn" data-floor="1">F1</button>
+            <button class="floor-btn active" data-floor="0">GF</button>
+        </div>
+
+        <!-- Controls Hint -->
+        <div class="controls-hint">
+            <i class="fa-solid fa-mouse"></i> Left Click: Rotate | Right Click: Pan | Scroll: Zoom
+        </div>
+
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="rooms.js"></script>
+    <script src="labels.js"></script>
+    <script src="pathfinding.js"></script>
+    <script src="app.js"></script>
+    <script src="ui.js"></script>
+    <script src="editor.js"></script>
+</body>
+</html>
