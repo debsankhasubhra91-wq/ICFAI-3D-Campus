@@ -37,7 +37,7 @@ function initThreeJS() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     
     // Hard cap pixel ratio on mobile to drastically improve frame rate
-    const pixelRatio = isMobile ? (window.devicePixelRatio > 1 ? 1.5 : 1) : Math.min(window.devicePixelRatio, 2);
+    const pixelRatio = isMobile ? 1.0 : Math.min(window.devicePixelRatio, 2);
     renderer.setPixelRatio(pixelRatio);
     
     renderer.shadowMap.enabled = true;
@@ -221,23 +221,27 @@ function buildOneFloor(originalScene, fi, scale, floorThk) {
     let meshIdx = 0;
     clone.traverse(function (child) {
         if (child.isMesh) {
-            child.castShadow    = true;
+            if (!isMobile) {
+                child.castShadow = true;
+            }
             child.receiveShadow = true;
 
             // Unique material per mesh part
             child.material = getMeshMaterial(meshIdx, fi);
 
-            // Edge wireframe overlay for architectural line-drawing effect
-            const edgeGeo = new THREE.EdgesGeometry(child.geometry, 30);
-            const edgeMat = new THREE.LineBasicMaterial({
-                color: 0x1e293b,
-                transparent: true,
-                opacity: 0.25,
-                linewidth: 1,
-            });
-            const edges = new THREE.LineSegments(edgeGeo, edgeMat);
-            edges.userData.isEdgeHelper = true;
-            child.add(edges);
+            // Edge wireframe overlay (ONLY ON DESKTOP - this kills mobile performance by doubling geometry & draw calls)
+            if (!isMobile) {
+                const edgeGeo = new THREE.EdgesGeometry(child.geometry, 30);
+                const edgeMat = new THREE.LineBasicMaterial({
+                    color: 0x1e293b,
+                    transparent: true,
+                    opacity: 0.25,
+                    linewidth: 1,
+                });
+                const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+                edges.userData.isEdgeHelper = true;
+                child.add(edges);
+            }
 
             meshIdx++;
         }
