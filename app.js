@@ -37,7 +37,7 @@ function initThreeJS() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     
     // Hard cap pixel ratio on mobile to drastically improve frame rate
-    const pixelRatio = isMobile ? 1.0 : Math.min(window.devicePixelRatio, 2);
+    const pixelRatio = isMobile ? (window.devicePixelRatio > 1 ? 1.5 : 1) : Math.min(window.devicePixelRatio, 2);
     renderer.setPixelRatio(pixelRatio);
     
     renderer.shadowMap.enabled = true;
@@ -202,7 +202,7 @@ function getMeshMaterial(meshIndex, floorIndex) {
         roughness: base.roughness,
         metalness: base.metalness,
         flatShading: false,
-        side: THREE.DoubleSide,
+        side: window.innerWidth <= 768 ? THREE.FrontSide : THREE.DoubleSide, // Huge fill-rate saving on mobile
     });
 }
 
@@ -221,16 +221,14 @@ function buildOneFloor(originalScene, fi, scale, floorThk) {
     let meshIdx = 0;
     clone.traverse(function (child) {
         if (child.isMesh) {
-            if (!isMobile) {
-                child.castShadow = true;
-            }
+            child.castShadow    = true;
             child.receiveShadow = true;
 
             // Unique material per mesh part
             child.material = getMeshMaterial(meshIdx, fi);
 
-            // Edge wireframe overlay (ONLY ON DESKTOP - this kills mobile performance by doubling geometry & draw calls)
-            if (!isMobile) {
+            // Edge wireframe overlay for architectural line-drawing effect (Skip on mobile, massive GPU saver)
+            if (window.innerWidth > 768) {
                 const edgeGeo = new THREE.EdgesGeometry(child.geometry, 30);
                 const edgeMat = new THREE.LineBasicMaterial({
                     color: 0x1e293b,
